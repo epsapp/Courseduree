@@ -1618,24 +1618,29 @@ function generateResultQR() {
     text: qrData,
     width: 200,
     height: 200,
-    colorDark: '#1a1a2e',
+    colorDark: '#000000',
     colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.M
+    correctLevel: QRCode.CorrectLevel.L
   });
 }
 
 // ===== PROF SCANNER =====
+let scanCooldown = false;
+
 function profStartScanner() {
-  const reader = document.getElementById('qr-reader');
   document.getElementById('btn-start-scan').style.display = 'none';
   document.getElementById('btn-stop-scan').style.display = 'block';
   document.getElementById('scan-status').innerHTML = '';
+  scanCooldown = false;
 
   profState.scanner = new Html5Qrcode('qr-reader');
   profState.scanner.start(
     { facingMode: 'environment' },
-    { fps: 10, qrbox: { width: 250, height: 250 } },
+    { fps: 5, qrbox: { width: 250, height: 250 } },
     (decodedText) => {
+      if (scanCooldown) return;
+      scanCooldown = true;
+
       try {
         const data = JSON.parse(decodedText);
         if (!data.n || data.v === undefined) throw new Error('Format invalide');
@@ -1643,6 +1648,7 @@ function profStartScanner() {
         const isDuplicate = profState.students.some(s => s.name === data.n && s.date === data.dt && s.totalMinutes === data.m);
         if (isDuplicate) {
           showScanStatus('Élève déjà scanné : ' + data.n, 'error');
+          setTimeout(() => { scanCooldown = false; }, 3000);
           return;
         }
         const student = {
@@ -1654,13 +1660,18 @@ function profStartScanner() {
         saveProfData();
         renderProfTable();
         showScanStatus('Ajouté : ' + student.name, 'success');
+        // Vibrate on success if supported
+        if (navigator.vibrate) navigator.vibrate(200);
+        // Cooldown 3s before next scan
+        setTimeout(() => { scanCooldown = false; }, 3000);
       } catch(e) {
-        showScanStatus('QR code invalide', 'error');
+        showScanStatus('QR code invalide — ce n\'est pas un QR Course Durée', 'error');
+        setTimeout(() => { scanCooldown = false; }, 2000);
       }
     },
-    () => {} // ignore scan errors
+    () => {} // ignore scan errors silently
   ).catch(err => {
-    showScanStatus('Erreur caméra : ' + err, 'error');
+    showScanStatus('Impossible d\'accéder à la caméra. Vérifiez les permissions.', 'error');
     document.getElementById('btn-start-scan').style.display = 'block';
     document.getElementById('btn-stop-scan').style.display = 'none';
   });
@@ -1671,10 +1682,14 @@ function profStopScanner() {
     profState.scanner.stop().then(() => {
       profState.scanner.clear();
       profState.scanner = null;
-    }).catch(() => {});
+    }).catch(() => {
+      profState.scanner = null;
+    });
   }
+  scanCooldown = false;
   document.getElementById('btn-start-scan').style.display = 'block';
   document.getElementById('btn-stop-scan').style.display = 'none';
+  document.getElementById('qr-reader').innerHTML = '';
 }
 
 function showScanStatus(msg, type) {
