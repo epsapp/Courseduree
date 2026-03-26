@@ -1,4 +1,4 @@
-const CACHE_NAME = 'course-duree-v2';
+const CACHE_NAME = 'course-duree-v3';
 const ASSETS = ['./index.html'];
 
 self.addEventListener('install', e => {
