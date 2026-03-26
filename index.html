@@ -688,6 +688,100 @@
     margin-top:6px;
     opacity:0.6;
   }
+
+  /* ===== MODE PROF CARD ===== */
+  .mode-card.prof { border-color: rgba(58,134,255,0.4); }
+  .mode-card.prof:hover, .mode-card.prof:active { border-color: #3a86ff; box-shadow: 0 0 20px rgba(58,134,255,0.3); }
+
+  /* ===== EXPORT BUTTONS ===== */
+  .export-section { margin-top:16px; }
+  .export-btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .btn-export {
+    flex:1;
+    min-width:120px;
+    padding:12px 16px;
+    border:none;
+    border-radius:14px;
+    font-family:'Nunito',sans-serif;
+    font-weight:700;
+    font-size:0.85rem;
+    cursor:pointer;
+    transition:transform 0.15s, box-shadow 0.2s;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .btn-export:active { transform:scale(0.95); }
+  .btn-export-csv { background:linear-gradient(135deg,#06d6a0,#04a87f); color:#001a14; }
+  .btn-export-xls { background:linear-gradient(135deg,#3a86ff,#2563eb); color:#fff; }
+  .btn-export-qr { background:linear-gradient(135deg,#533483,#e94560); color:#fff; }
+
+  /* ===== QR CODE DISPLAY ===== */
+  .qr-container {
+    margin-top:16px;
+    text-align:center;
+    padding:20px;
+    background:var(--card);
+    border-radius:20px;
+    border:1px solid var(--border);
+  }
+  .qr-container canvas, .qr-container img { max-width:220px; margin:0 auto; display:block; border-radius:12px; }
+  .qr-label { font-size:0.8rem; color:var(--text-dim); margin-top:10px; }
+
+  /* ===== PROF DASHBOARD ===== */
+  .prof-table-wrapper { overflow-x:auto; margin-top:12px; -webkit-overflow-scrolling:touch; }
+  .prof-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.78rem;
+    min-width:500px;
+  }
+  .prof-table th {
+    background:var(--accent3);
+    color:#fff;
+    padding:10px 8px;
+    text-align:left;
+    font-family:'Oswald',sans-serif;
+    font-weight:400;
+    letter-spacing:0.5px;
+    position:sticky;
+    top:0;
+    white-space:nowrap;
+  }
+  .prof-table td {
+    padding:8px;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  .prof-table tr:nth-child(even) td { background:rgba(255,255,255,0.02); }
+  .prof-count-badge {
+    display:inline-block;
+    background:var(--accent3);
+    color:#fff;
+    padding:2px 10px;
+    border-radius:20px;
+    font-family:'Oswald',sans-serif;
+    font-size:1.1rem;
+    margin-left:8px;
+  }
+
+  /* ===== SCANNER ===== */
+  #qr-reader { width:100%; max-width:400px; margin:0 auto; border-radius:16px; overflow:hidden; }
+  #qr-reader video { border-radius:16px; }
+  .scan-status {
+    text-align:center;
+    padding:12px;
+    border-radius:12px;
+    margin-top:12px;
+    font-weight:700;
+    font-size:0.9rem;
+  }
+  .scan-status.success { background:rgba(6,214,160,0.15); color:var(--green); border:1px solid rgba(6,214,160,0.3); }
+  .scan-status.error { background:rgba(233,69,96,0.15); color:var(--accent1); border:1px solid rgba(233,69,96,0.3); }
+  .btn-delete-row {
+    background:none; border:none; color:var(--accent1); cursor:pointer; font-size:1rem; padding:2px 6px;
+  }
 </style>
 </head>
 <body>
@@ -699,26 +793,26 @@
     <p>Séance 30 minutes · Travail par allures</p>
   </div>
   <div class="content">
-    <p class="text-dim mt8" style="margin-bottom:16px;text-align:center;">Choisissez votre rôle pour commencer</p>
+    <p class="text-dim mt8" style="margin-bottom:16px;text-align:center;">Choisissez votre mode pour commencer</p>
     <div class="mode-cards">
       <div class="mode-card runner" onclick="goTo('setup-runner')">
-        <span class="emoji">🏃</span>
-        <h3 style="color:var(--accent1)">COUREUR</h3>
+        <span class="emoji">🎒</span>
+        <h3 style="color:var(--accent1)">ÉLÈVE</h3>
         <p>Créer et réaliser mon projet de course</p>
       </div>
-      <div class="mode-card coach" onclick="goTo('setup-coach')">
-        <span class="emoji">📋</span>
-        <h3 style="color:var(--green)">COACH</h3>
-        <p>Suivre et guider mon coureur</p>
+      <div class="mode-card prof" onclick="goTo('prof-dashboard')">
+        <span class="emoji">👨‍🏫</span>
+        <h3 style="color:#3a86ff">PROF</h3>
+        <p>Scanner les QR codes et collecter les résultats</p>
       </div>
     </div>
 
     <div class="card mt16">
       <div class="card-title"><span class="icon">ℹ️</span> Comment ça marche ?</div>
       <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.6;">
-        <p>Le <strong style="color:var(--text)">coureur</strong> saisit sa VMA et construit son projet de 30 min : alternance de minutes de course à différentes vitesses et de minutes de récupération.</p>
+        <p>L'<strong style="color:var(--text)">élève</strong> saisit sa VMA, construit son projet de 30 min et réalise sa séance avec un coach. À la fin, un QR code résume ses résultats.</p>
         <br>
-        <p>Le <strong style="color:var(--text)">coach</strong> vérifie l'allure à chaque passage dans la zone et donne un feedback immédiat : trop vite, correct ou trop lent.</p>
+        <p>Le <strong style="color:var(--text)">prof</strong> scanne les QR codes des élèves pour collecter tous les résultats dans un tableau, puis exporte en CSV ou Excel.</p>
       </div>
     </div>
   </div>
@@ -736,6 +830,11 @@
     </div>
   </div>
   <div class="content">
+    <div class="card">
+      <div class="card-title"><span class="icon">👤</span> Mon identité</div>
+      <label>Prénom et Nom</label>
+      <input type="text" id="student-name" placeholder="ex: Marie Dupont" style="font-size:1rem;">
+    </div>
     <div class="card">
       <div class="card-title"><span class="icon">⚡</span> Ma VMA</div>
       <label>VMA (Vitesse Maximale Aérobie) en km/h</label>
@@ -942,7 +1041,82 @@
       <div class="card-title"><span class="icon">📊</span> Retours du coach</div>
       <div class="feedback-log" id="feedback-log"></div>
     </div>
+    <!-- Export section -->
+    <div class="card mt16 export-section">
+      <div class="card-title"><span class="icon">📤</span> Exporter mes résultats</div>
+      <div class="export-btns">
+        <button class="btn-export btn-export-csv" onclick="exportStudentCSV()">📄 CSV</button>
+        <button class="btn-export btn-export-qr" onclick="generateResultQR()">📱 QR Code</button>
+      </div>
+      <div class="qr-container" id="result-qr-container" style="display:none;">
+        <div id="result-qr-code"></div>
+        <p class="qr-label">Présentez ce QR code à votre prof pour enregistrer vos résultats</p>
+      </div>
+    </div>
+
     <button class="btn btn-primary mt16" onclick="goTo('accueil')">NOUVELLE SÉANCE</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN PROF DASHBOARD ===== -->
+<div class="screen" id="screen-prof-dashboard">
+  <div class="app-header" style="background:linear-gradient(135deg,#3a86ff,#533483);padding:16px 20px 24px;">
+    <div class="header-row">
+      <button class="back-btn" onclick="profStopScanner();goTo('accueil')">←</button>
+      <div>
+        <h1 style="font-size:1.5rem;">👨‍🏫 ESPACE PROF</h1>
+        <p style="margin-top:2px;">Collecte des résultats élèves</p>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <!-- Scanner section -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📷</span> Scanner un QR code</div>
+      <p class="text-dim" style="margin-bottom:12px;">Scannez le QR code affiché sur l'écran de l'élève</p>
+      <div id="qr-reader"></div>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="btn btn-green" id="btn-start-scan" onclick="profStartScanner()" style="flex:1;">📷 Démarrer le scan</button>
+        <button class="btn btn-secondary" id="btn-stop-scan" onclick="profStopScanner()" style="flex:1;display:none;">⏹ Arrêter</button>
+      </div>
+      <div id="scan-status"></div>
+    </div>
+
+    <!-- Collected results -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">📊</span> Résultats collectés
+        <span class="prof-count-badge" id="prof-count">0</span>
+      </div>
+      <div class="prof-table-wrapper">
+        <table class="prof-table" id="prof-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nom</th>
+              <th>VMA</th>
+              <th>Min.</th>
+              <th>Vitesses</th>
+              <th>Dist. (km)</th>
+              <th>Confirmés</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="prof-table-body">
+            <tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:20px;">Aucun élève scanné</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Export section -->
+    <div class="card export-section">
+      <div class="card-title"><span class="icon">📤</span> Exporter les résultats</div>
+      <div class="export-btns">
+        <button class="btn-export btn-export-csv" onclick="profExportCSV()">📄 Export CSV</button>
+        <button class="btn-export btn-export-xls" onclick="profExportXLS()">📊 Export Excel</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1385,7 +1559,223 @@ function coachSameDevice() {
 
 // ===== INIT =====
 updateVmaDisplay();
+
+// ===== PROF STATE =====
+const profState = {
+  students: [], // {name, vma, totalMinutes, speeds, distKm, okCount, feedbackLog, date}
+  scanner: null,
+};
+
+// ===== STUDENT CSV EXPORT =====
+function getStudentResultData() {
+  const totalMinutes = Math.min(state.currentMinute + 1, 30);
+  const speeds = [...new Set(state.plan.slice(0, totalMinutes).filter(Boolean).map(s => s.pct))];
+  const totalDist = state.plan.slice(0, totalMinutes).reduce((acc, s) => acc + (s ? distPerMin(s.kmh) : 0), 0);
+  const okCount = state.feedbackLog.filter(f => f.type === 'ok').length;
+  const name = document.getElementById('student-name').value.trim() || 'Élève';
+  return { name, vma: state.vma, totalMinutes, speeds: speeds.join('/'), distKm: Math.round(totalDist/100)/10, okCount, feedbackLog: state.feedbackLog, date: new Date().toLocaleDateString('fr-FR') };
+}
+
+function exportStudentCSV() {
+  const d = getStudentResultData();
+  let csv = 'Nom;VMA;Minutes;Vitesses (%VMA);Distance (km);Allures confirmées;Date\n';
+  csv += `${d.name};${d.vma};${d.totalMinutes};${d.speeds};${d.distKm};${d.okCount};${d.date}\n`;
+  if (d.feedbackLog.length > 0) {
+    csv += '\nMinute;Feedback;Vitesse (%VMA)\n';
+    d.feedbackLog.forEach(f => {
+      const msgs = { slow:'Trop lent', ok:'Bonne allure', fast:'Trop vite' };
+      csv += `${f.min};${msgs[f.type]};${f.slot ? f.slot.pct+'%' : ''}\n`;
+    });
+  }
+  downloadFile(csv, `resultats_${d.name.replace(/\s+/g,'_')}.csv`, 'text/csv;charset=utf-8');
+}
+
+function downloadFile(content, filename, mimeType) {
+  const BOM = '\uFEFF';
+  const blob = new Blob([BOM + content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ===== QR CODE GENERATION =====
+function generateResultQR() {
+  const container = document.getElementById('result-qr-container');
+  const qrDiv = document.getElementById('result-qr-code');
+  container.style.display = 'block';
+  qrDiv.innerHTML = '';
+
+  const d = getStudentResultData();
+  // Compact JSON for QR code
+  const qrData = JSON.stringify({
+    n: d.name, v: d.vma, m: d.totalMinutes, s: d.speeds,
+    d: d.distKm, o: d.okCount, dt: d.date,
+    fb: d.feedbackLog.map(f => `${f.min}:${f.type}:${f.slot?f.slot.pct:''}`)
+  });
+
+  new QRCode(qrDiv, {
+    text: qrData,
+    width: 200,
+    height: 200,
+    colorDark: '#1a1a2e',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+// ===== PROF SCANNER =====
+function profStartScanner() {
+  const reader = document.getElementById('qr-reader');
+  document.getElementById('btn-start-scan').style.display = 'none';
+  document.getElementById('btn-stop-scan').style.display = 'block';
+  document.getElementById('scan-status').innerHTML = '';
+
+  profState.scanner = new Html5Qrcode('qr-reader');
+  profState.scanner.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 250, height: 250 } },
+    (decodedText) => {
+      try {
+        const data = JSON.parse(decodedText);
+        if (!data.n || data.v === undefined) throw new Error('Format invalide');
+        // Check duplicate
+        const isDuplicate = profState.students.some(s => s.name === data.n && s.date === data.dt && s.totalMinutes === data.m);
+        if (isDuplicate) {
+          showScanStatus('Élève déjà scanné : ' + data.n, 'error');
+          return;
+        }
+        const student = {
+          name: data.n, vma: data.v, totalMinutes: data.m,
+          speeds: data.s, distKm: data.d, okCount: data.o,
+          date: data.dt, feedbackRaw: data.fb || []
+        };
+        profState.students.push(student);
+        saveProfData();
+        renderProfTable();
+        showScanStatus('Ajouté : ' + student.name, 'success');
+      } catch(e) {
+        showScanStatus('QR code invalide', 'error');
+      }
+    },
+    () => {} // ignore scan errors
+  ).catch(err => {
+    showScanStatus('Erreur caméra : ' + err, 'error');
+    document.getElementById('btn-start-scan').style.display = 'block';
+    document.getElementById('btn-stop-scan').style.display = 'none';
+  });
+}
+
+function profStopScanner() {
+  if (profState.scanner) {
+    profState.scanner.stop().then(() => {
+      profState.scanner.clear();
+      profState.scanner = null;
+    }).catch(() => {});
+  }
+  document.getElementById('btn-start-scan').style.display = 'block';
+  document.getElementById('btn-stop-scan').style.display = 'none';
+}
+
+function showScanStatus(msg, type) {
+  const el = document.getElementById('scan-status');
+  el.innerHTML = `<div class="scan-status ${type}">${msg}</div>`;
+  setTimeout(() => el.innerHTML = '', 3000);
+}
+
+// ===== PROF TABLE =====
+function renderProfTable() {
+  const tbody = document.getElementById('prof-table-body');
+  document.getElementById('prof-count').textContent = profState.students.length;
+  if (profState.students.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:20px;">Aucun élève scanné</td></tr>';
+    return;
+  }
+  tbody.innerHTML = profState.students.map((s, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.vma}</td>
+      <td>${s.totalMinutes}</td>
+      <td>${s.speeds}</td>
+      <td>${s.distKm}</td>
+      <td>${s.okCount}</td>
+      <td><button class="btn-delete-row" onclick="profDeleteStudent(${i})" title="Supprimer">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function profDeleteStudent(index) {
+  profState.students.splice(index, 1);
+  saveProfData();
+  renderProfTable();
+}
+
+// ===== PROF PERSISTENCE (localStorage) =====
+function saveProfData() {
+  try { localStorage.setItem('profStudents', JSON.stringify(profState.students)); } catch(e) {}
+}
+function loadProfData() {
+  try {
+    const data = localStorage.getItem('profStudents');
+    if (data) profState.students = JSON.parse(data);
+  } catch(e) {}
+}
+loadProfData();
+
+// ===== PROF CSV EXPORT =====
+function profExportCSV() {
+  if (profState.students.length === 0) { alert('Aucun résultat à exporter'); return; }
+  let csv = 'N°;Nom;VMA (km/h);Minutes réalisées;Vitesses (%VMA);Distance (km);Allures confirmées;Date\n';
+  profState.students.forEach((s, i) => {
+    csv += `${i+1};${s.name};${s.vma};${s.totalMinutes};${s.speeds};${s.distKm};${s.okCount};${s.date}\n`;
+  });
+  downloadFile(csv, `resultats_classe_${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.csv`, 'text/csv;charset=utf-8');
+}
+
+// ===== PROF XLS EXPORT =====
+function profExportXLS() {
+  if (profState.students.length === 0) { alert('Aucun résultat à exporter'); return; }
+  const headers = ['N°','Nom','VMA (km/h)','Minutes réalisées','Vitesses (%VMA)','Distance (km)','Allures confirmées','Date'];
+  const rows = profState.students.map((s, i) => [i+1, s.name, s.vma, s.totalMinutes, s.speeds, s.distKm, s.okCount, s.date]);
+
+  if (typeof XLSX !== 'undefined') {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    // Auto-size columns
+    ws['!cols'] = headers.map((h, i) => ({ wch: Math.max(h.length, ...rows.map(r => String(r[i]).length)) + 2 }));
+    XLSX.utils.book_append_sheet(wb, ws, 'Résultats');
+    XLSX.writeFile(wb, `resultats_classe_${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.xlsx`);
+  } else {
+    // Fallback: generate HTML table as .xls
+    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1">';
+    html += '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+    rows.forEach(row => { html += '<tr>' + row.map(c => `<td>${c}</td>`).join('') + '</tr>'; });
+    html += '</table></body></html>';
+    downloadFile(html, `resultats_classe_${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.xls`, 'application/vnd.ms-excel;charset=utf-8');
+  }
+}
+
+// ===== NAVIGATION PATCH for prof =====
+const _origGoTo = goTo;
+goTo = function(screenId) {
+  if (screenId === 'prof-dashboard') {
+    loadProfData();
+    renderProfTable();
+  }
+  // Reset QR container when leaving results
+  if (screenId !== 'results') {
+    const qrC = document.getElementById('result-qr-container');
+    if (qrC) { qrC.style.display = 'none'; document.getElementById('result-qr-code').innerHTML = ''; }
+  }
+  _origGoTo(screenId);
+};
 </script>
+
+<!-- External libraries: QR Code generation, scanning, Excel export -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <!-- Service Worker -->
 <script>
