@@ -726,7 +726,7 @@
     border-radius:20px;
     border:1px solid var(--border);
   }
-  .qr-container canvas, .qr-container img { max-width:220px; margin:0 auto; display:block; border-radius:12px; }
+  .qr-container canvas, .qr-container img { max-width:280px; width:100%; margin:0 auto; display:block; border-radius:12px; background:#fff; padding:12px; }
   .qr-label { font-size:0.8rem; color:var(--text-dim); margin-top:10px; }
 
   /* ===== PROF DASHBOARD ===== */
@@ -767,8 +767,8 @@
   }
 
   /* ===== SCANNER ===== */
-  #qr-reader { width:100%; max-width:400px; margin:0 auto; border-radius:16px; overflow:hidden; }
-  #qr-reader video { border-radius:16px; }
+  #qr-reader { width:100%; max-width:400px; margin:0 auto; border-radius:16px; overflow:hidden; background:#000; }
+  #qr-reader video { border-radius:16px; width:100% !important; object-fit:cover; }
   .scan-status {
     text-align:center;
     padding:12px;
@@ -1607,17 +1607,16 @@ function generateResultQR() {
   qrDiv.innerHTML = '';
 
   const d = getStudentResultData();
-  // Compact JSON for QR code
+  // Keep QR data minimal for reliable scanning on mobile
   const qrData = JSON.stringify({
     n: d.name, v: d.vma, m: d.totalMinutes, s: d.speeds,
-    d: d.distKm, o: d.okCount, dt: d.date,
-    fb: d.feedbackLog.map(f => `${f.min}:${f.type}:${f.slot?f.slot.pct:''}`)
+    d: d.distKm, o: d.okCount, dt: d.date
   });
 
   new QRCode(qrDiv, {
     text: qrData,
-    width: 200,
-    height: 200,
+    width: 280,
+    height: 280,
     colorDark: '#000000',
     colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.L
@@ -1633,10 +1632,26 @@ function profStartScanner() {
   document.getElementById('scan-status').innerHTML = '';
   scanCooldown = false;
 
-  profState.scanner = new Html5Qrcode('qr-reader');
+  profState.scanner = new Html5Qrcode('qr-reader', {
+    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+    verbose: false
+  });
+
+  const vidW = Math.min(window.innerWidth - 60, 400);
+  const qrboxSize = Math.floor(vidW * 0.7);
+
   profState.scanner.start(
     { facingMode: 'environment' },
-    { fps: 5, qrbox: { width: 250, height: 250 } },
+    {
+      fps: 2,
+      qrbox: { width: qrboxSize, height: qrboxSize },
+      aspectRatio: 1.0,
+      videoConstraints: {
+        facingMode: 'environment',
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    },
     (decodedText) => {
       if (scanCooldown) return;
       scanCooldown = true;
@@ -1669,7 +1684,7 @@ function profStartScanner() {
         setTimeout(() => { scanCooldown = false; }, 2000);
       }
     },
-    () => {} // ignore scan errors silently
+    () => {} // ignore scan misses
   ).catch(err => {
     showScanStatus('Impossible d\'accéder à la caméra. Vérifiez les permissions.', 'error');
     document.getElementById('btn-start-scan').style.display = 'block';
@@ -1679,17 +1694,21 @@ function profStartScanner() {
 
 function profStopScanner() {
   if (profState.scanner) {
-    profState.scanner.stop().then(() => {
-      profState.scanner.clear();
+    try {
+      const s = profState.scanner;
       profState.scanner = null;
-    }).catch(() => {
+      s.stop().then(() => s.clear()).catch(() => {});
+    } catch(e) {
       profState.scanner = null;
-    });
+    }
   }
   scanCooldown = false;
   document.getElementById('btn-start-scan').style.display = 'block';
   document.getElementById('btn-stop-scan').style.display = 'none';
-  document.getElementById('qr-reader').innerHTML = '';
+  // Clean up any leftover video elements on iOS
+  const reader = document.getElementById('qr-reader');
+  reader.querySelectorAll('video').forEach(v => { v.srcObject = null; v.remove(); });
+  reader.innerHTML = '';
 }
 
 function showScanStatus(msg, type) {
